@@ -72,15 +72,18 @@ with tab1:
         c1, c2 = st.columns(2)
         c1.image(img, caption="올린 사진", width="stretch")
         with c2:
-            if not is_grayscale(img):                       # 안전장치 ③ 엉뚱한 입력 막기
+            # 안전장치 ③ 엉뚱한 입력 막기
+            if not is_grayscale(img):
                 st.error("흑백 초음파 사진만 올려 주세요.")
-                st.stop()
-            p = predict_breast(img)["악성"]
-            level, box, msg = risk_level(p)
-            st.metric("악성 확률", f"{p * 100:.1f}%")
-            st.progress(p)
-            box(f"위험 단계: **{level}** · {msg}")          # 안전장치 ① 재검사 권장 포함
-            st.caption("정확한 진단은 유방외과 · 영상의학과 전문의에게 받으세요.")  # 안전장치 ② 행동 안내
+            else:
+                p = predict_breast(img)["악성"]
+                level, box, msg = risk_level(p)
+                st.metric("악성 확률", f"{p * 100:.1f}%")
+                st.progress(p)
+                # 안전장치 ① 재검사 권장 포함
+                box(f"위험 단계: **{level}** · {msg}")
+                # 안전장치 ② 행동 안내
+                st.caption("정확한 진단은 유방외과 · 영상의학과 전문의에게 받으세요.")
 
 with tab2:
     st.subheader("소노체크는 어떤 앱인가요?")
